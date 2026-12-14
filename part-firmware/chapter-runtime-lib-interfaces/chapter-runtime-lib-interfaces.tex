@@ -282,9 +282,17 @@ uint8_t sendRelLoc( uint16_t cabId );
 
 uint8_t sendRepLoc( uint16_t cabId,
                     uint8_t spDir,
-                    uint8_t fn1 = 0,
-                    uint8_t fn2 = 0,
-                    uint8_t fn3 = 0 );
+                    uint8_t info1 = 0,
+                    uint8_t info2 = 0,
+                    uint8_t info3 = 0,
+                    uint8_t info4 = 0 );
+                    
+uint8_t sendRepLocF( uint16_t cabId,
+                     uint8_t info1 = 0,
+                     uint8_t info2 = 0,
+                     uint8_t info3 = 0,
+                     uint8_t info4 = 0,
+                     uint8_t info5 = 0 );
 
 uint8_t sendLocConsist( uint16_t cabId,
                         uint8_t consId,
@@ -397,7 +405,11 @@ used for transferring other types of structured data.
 
 \begin{lstlisting}[style=api-interface]
 uint8_t sendStartLoad( uint16_t npId, uint8_t cmd, uint32_t size );
-uint8_t sendStartBlock( uint16_t npId, uint8_t cmd, uint16_t blockId );
+
+uint8_t sendStartBlock( uint16_t npId, 
+					    uint8_t cmd, 
+					    uint16_t blockId );
+
 uint8_t sendBlockData( uint16_t npId, uint8_t cmd, uint32_t data );
 
 uint8_t sendEndBlock( uint16_t npId,

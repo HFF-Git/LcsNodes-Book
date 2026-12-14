@@ -153,8 +153,6 @@ Nodes do not react to configuration type messages when in operational mode. To c
 
 Events play a key role in the layout control system. Nodes publish events and register their interest in events. The event management group contains the messages to configure the node event map and messages to broadcast an event and messages to read out event data. An inbound port can register for many events to listen to, and an outbound port will have exactly one event to broadcast. Ports and Events are numbered from 1 onward. The number does not really matter other than it is unique for the entire layout. Producers are configured by assigning an eventId to broadcast for this event. The logic when to send is entirely up to the firmware implementation of the producer. Even a small layout can already feature dozens of events. Event management is therefore best handled by a configuration tool, which will allocate an event number and use the defined LCS messages for setting the event map and port map entry variables on a target node.
 
-A good idea would be to have a scheme that partitions the event ID range, so events can be tracked and better managed. Consumer configuration is accomplished by adding entries to the event map. The target node needs to be told which port is interested in which event. A port can be interested in many events, an event can be assigned to many ports. Each combination will result in one event map entry. The \texttt{(NODE\_FREQ)} command is used with the respective item number and item data. When configuring, the portId \texttt{NIL} has a special meaning in that it refers to all ports on the node.
-
 \begin{table}[ht!]
     \centering 
     \resizebox{0.9\textwidth}{!}{ 
@@ -170,7 +168,7 @@ A good idea would be to have a scheme that partitions the event ID range, so eve
     }
 \end{table}
 
-An entry can also be removed with the remove an event map entry item in the \texttt{(SET-NODE)} message. Specifying a NIL portId in the messages, indicates that all eventId / portId combinations need to be processed. Adding an event with a NIL portID will result in adding the eventID to all ports, and removing an event with a NIL portID will result in removing all eventId / portID combinations with that eventId.
+A good idea would be to have a scheme that partitions the event ID range, so events can be tracked and better managed. Consumer configuration is accomplished by adding entries to the event map. The target node needs to be told which port is interested in which event. A port can be interested in many events, an event can be assigned to many ports. Each combination will result in one event map entry. The \texttt{(NODE\_FREQ)} command is used with the respective item number and item data. 
 
 \unnumberedSection{DCC Track Management}
 
@@ -195,7 +193,9 @@ In addition, LCS nodes that actually manage the track will have a set of node/po
 
 \unnumberedSection{DCC Locomotive Decoder Management}
 
-Locomotive management comprises the set of messages used by the base station to control running equipment. To control a locomotive, the \texttt{(REQ-LOC)} command is issued, typically by a handheld cab and processed by the base station. Upon receiving this command, the base station responds with a \texttt{(REP-LOC)} message containing the initial speed and direction settings for the locomotive. Information about eh current state of the locomotive can be requested using the \texttt{(QRY-LOC)} command, while data for a locomotive within a consist can be obtained using the \texttt{(QRY-LCON)} command. In both cases, the session manager replies with a \texttt{(REP-LOC)} message.
+Locomotive management comprises the set of messages used by the base station to control running equipment. To control a locomotive, the \texttt{(REQ-LOC)} command is issued, typically by a handheld cab and processed by the base station. Upon receiving this command, the base station responds with a \texttt{(REP-LOC)} message containing the initial speed and direction settings for the locomotive. The reply packet also contains four information bytes about the locomotive type and function settings. The \texttt{(REP-LOCF)} messages reply provide an additional five bytes of locomotive data.
+
+Information about the current state of the locomotive can be requested using the \texttt{(QRY-LOC)} command, while data for a locomotive within a consist can be obtained using the \texttt{(QRY-LCON)} command. In both cases, the session manager replies with a \texttt{(REP-LOC)} message.
 
 \begin{table}[ht!]
     \centering 
@@ -205,7 +205,8 @@ Locomotive management comprises the set of messages used by the base station to 
             \textbf{Opcode} & \textbf{Data1} & \textbf{Data2} & \textbf{Data3} & \textbf{Data4} & \textbf{Data5} & \textbf{Data6} & \textbf{Data7} \\
             \hline
             REQ-LOC & cabId-H & CabId-L & flags & & & & \\
-            REP-LOC & cabId-H & CabId-L & spDir & fn1 & fn2 & fn3 & fn4 \\
+            REP-LOC & cabId-H & CabId-L & spDir & info1 & info2 & info3 & info4 \\
+            REP-LOCF & cabId-H & CabId-L & info1 & info2 & info3 & info4 & info5 \\
             QRY-LOC & cabId-H & CabId-L & & & & & \\
             QRY-LCON & conId & index & & & & & \\
             \hline
@@ -213,7 +214,7 @@ Locomotive management comprises the set of messages used by the base station to 
     }
 \end{table}
 
-Once the locomotive session is established, the \texttt{(SET-LSPD)}, \texttt{(SET-LMOD)}, \texttt{(SET-LFON)}, \texttt{(SET-LOF)} and \texttt{(SET-FGRP)} are the commands sent by a cab handheld and executed by the base station to control the locomotive speed, direction and functions. \texttt{(SET-LCON)} deals with the locomotive consist management and \texttt{(KEEP)} is sent periodically to indicate that the session is still alive. The locomotive session management is explained in more detail in a later chapter when we talk about the base station.
+Once the locomotive session is established, the \texttt{(SET-LSPD)}, \texttt{(SET-LMOD)}, \texttt{(SET-LFON)}, \texttt{(SET-LOF)} and \texttt{(SET-FGRP)} are the commands sent by a cab handheld and executed by the base station or block controller to control the locomotive speed, direction and functions. \texttt{(SET-LCON)} deals with the locomotive consist management. The locomotive session management is explained in more detail in a later chapter when we talk about the base station.
 
 \begin{table}[ht!]
     \centering 
@@ -228,7 +229,6 @@ Once the locomotive session is established, the \texttt{(SET-LSPD)}, \texttt{(SE
             SET-LFOF & cabId-H & cabId-L & fNum  & & & &  \\
             SET-FGRP & cabId-H & cabId-L & fGrp  & data & & & \\
             SET-LCON & cabId-H & cabId-L & conId & flags  & & & \\
-            KEEP-LOC & cabId-H & cabId-L & & & & & \\
             \bottomrule
         \end{tabular}
     }
@@ -381,4 +381,4 @@ The messages are defined, however, the functionality is not implemented in the f
 
 \unnumberedSection{Summary}
 
-This chapter introduced the general message formats and high level protocol view for the layout control bus functions and how they are used in the LCS protocols. The message format is built upon an 8-byte message format that is suitable for the industry standard CAN bus. Although there are many other standards and communication protocols, the CAN bus is a widely used and robust bus. Since all data is encoded in the message, there is no reason to select another communication media. But right now, it is CAN. The next chapter will now concentrate on the message protocols.
+This chapter introduced the general message formats and high level protocol view for the layout control bus functions and how they are used in the LCS protocols. The message format is built upon an 8-byte message format that is suitable for the industry standard CAN bus. Although there are many other standards and communication protocols, the CAN bus is a widely used and robust bus.

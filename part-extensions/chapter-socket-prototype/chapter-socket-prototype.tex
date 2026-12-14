@@ -1,0 +1,39 @@
+\unnumberedChapter{Prototype Socket Board}
+
+Sometimes it is very useful to build a first sketch of a new socket board design. 
+
+
+
+Sometimes an extension board just offers a dedicated function special to a current project and it is not worth the effort to design and build a dedicated PCB for it. In all these cases a kind of prototyping board will come in very handy.
+
+???? should we also have a 5cmx8cm board ? YES
+
+\unnumberedSection{Logic}
+
+// ??? quite simple We just feature the ATTINY 1614 controller and route the pins to sockets to use in the other half of the board...
+
+\begin{tikzpicture}[scale=0.9, transform shape]
+
+    \draw[help lines, gray!50, dashed] (0,0) grid( 16,8);
+    \node at (8,4) {picture};
+
+\end{tikzpicture}
+
+\unnumberedSection{PCB}
+
+The prototyping board is a 10cm x 12cm board with all connectors and a bread board style space for conventional components.
+
+\begin{tikzpicture}[scale=0.9, transform shape]
+
+    \draw[help lines, gray!50, dashed] (0,0) grid( 16,8);
+    \node at (8,4) {picture};
+
+\end{tikzpicture}
+
+\unnumberedSection{Firmware}
+
+Actually, there is none. Just the Attiny core library.
+
+\unnumberedSection{Summary}
+
+
