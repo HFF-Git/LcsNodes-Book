@@ -26,27 +26,29 @@ Each node has a \textbf{port map} with one entry for every port. A \textbf{port-
 
 \unnumberedSection{Channels}
 
-A port may be divided further into \textbf{channels}. Each port can support up to eight channels. A channel is the smallest directly addressable unit in the layout. Individual signal heads, turnouts, and track sections are typical examples.
+A channel is the smallest directly addressable unit in the layout. Individual signal heads, turnouts, and track sections are typical examples.
 
-The combination of node ID, port number, and channel number forms a unique LCS address. With up to 1,023 nodes, eight ports per node, and eight channels per port, the system can address well over 60,000 individual channels.
+The combination of node ID and channel number forms a unique LCS address. With up to 1,023 nodes and 64 channels per node, the system can address well over 60,000 individual channels.
 
 \unnumberedSection{Addressing}
 
-Direct addressing identifies a specific resource by its node, port, and, where applicable, channel. It is used whenever a configuration tool or another node must read or change a particular resource. For example, a control panel may directly set a turnout connected to a specified node and port and channel. The combination of the three parts is called a \textbf{npId}. The following figure depicts the layout for this identifier.
+Direct addressing identifies a specific resource by its node, port, and, where applicable, channel. It is used whenever a configuration tool or another node must read or change a particular resource. For example, a control panel may directly set a turnout connected to a specified node and channel. A block control application may talk to a block controller , which is implemented as a port on a node. The combination of node and ports, and node and channels, is called a \textbf{npId}. 
+
+The following figure depicts the layout for a node and port identifier. Up to eight ports are currently supported by a node. 
 
 \begin{center}
       \begin{tikzpicture}[font=\small, x=0.65cm, y=0.7cm]
         % A 16-bit npId: node ID [15:6], port ID [5:3], channel ID [2:0]
         \fill[blue!10] (0,0) rectangle (10,1.2);
-        \fill[green!10] (10,0) rectangle (13,1.2);
-        \fill[orange!10] (13,0) rectangle (16,1.2);
+        \fill[gray!5] (10,0) rectangle (13,1.2);
+        \fill[green!10] (13,0) rectangle (16,1.2);
         \draw[thick] (0,0) rectangle (16,1.2);
         \draw[thick] (10,0) -- (10,1.2);
         \draw[thick] (13,0) -- (13,1.2);
 
         \node at (5,0.6) {\textbf{node ID}};
-        \node at (11.5,0.6) {\textbf{port ID}};
-        \node at (14.5,0.6) {\textbf{chan ID}};
+        \node at (11.5,0.6) {\textbf{0}};
+        \node at (14.5,0.6) {\textbf{port ID}};
 
         \node[below] at (0,0) {bit 15};
         \node[below] at (10,0) {bit 6};
@@ -55,6 +57,28 @@ Direct addressing identifies a specific resource by its node, port, and, where a
         \node[above] at (8,1.2) {\textbf{npId} (16 bits)};
    \end{tikzpicture}
 \end{center}
+
+In addition, a node supports up to 64 channels. 
+
+\begin{center}
+      \begin{tikzpicture}[font=\small, x=0.65cm, y=0.7cm]
+        % A 16-bit npId: node ID [15:6], port ID [5:3], channel ID [2:0]
+        \fill[blue!10] (0,0) rectangle (10,1.2);
+        \fill[orange!10] (10,0) rectangle (16,1.2);
+        \draw[thick] (0,0) rectangle (16,1.2);
+        \draw[thick] (10,0) -- (10,1.2);
+
+        \node at (5,0.6) {\textbf{node ID}};
+        \node at (12.75,0.6) {\textbf{chan ID}};
+
+        \node[below] at (0,0) {bit 15};
+        \node[below] at (10,0) {bit 6};
+        \node[below] at (16,0) {bit 0};
+        \node[above] at (8,1.2) {\textbf{npId} (16 bits)};
+   \end{tikzpicture}
+\end{center}
+
+How does a node distinguish between ports and channels ? The item passed in a request encodes whether we talk about a node item, a port item or a channel item. 
 
 This direct model of addressing is deliberately separate from event processing. It provides a precise interface for configuration and explicit control, even when the same physical action could also be initiated by an event.
 
